@@ -1,0 +1,35 @@
+# Build
+*.iml
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+apk/
+
+# Local configuration
+local.properties
+.gradle-local/
+build-apk.local.ps1
+release.local.ps1
+
+# IDE
+.idea/
+*.hprof
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Binaries / large files
+*.apk
+*.aab
+*.keystore
+*.jks
+gradle/wrapper/*.zip
+tools/
+backup-src-*/
+
+# Logs
+*.log
