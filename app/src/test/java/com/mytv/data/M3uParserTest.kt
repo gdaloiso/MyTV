@@ -5,6 +5,22 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class M3uParserTest {
+    @Test
+    fun parsesChannelNumbersAndIgnoresInvalidValues() {
+        val channels = M3uParser.parse("""
+            #EXTM3U
+            #EXTINF:-1 tvg-chno="31"group-title="TV",Real Time
+            https://example.com/a
+            #EXTINF:-1 tvg-chno="34",Cine34
+            https://example.com/b
+            #EXTINF:-1 tvg-chno="invalid",Altro
+            https://example.com/c
+        """.trimIndent())
+        assertEquals(31, channels[0].number)
+        assertEquals(34, channels[1].number)
+        assertNull(channels[2].number)
+    }
+
     private val sample = """
         #EXTM3U
         #EXTINF:-1 tvg-id="a" tvg-logo="http://x/a.png" group-title="News",Canale A

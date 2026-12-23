@@ -18,7 +18,9 @@ class PlaylistRepository(private val prefs: Prefs) {
         prefs.cachedPlaylist?.let { tvOnly(M3uParser.parse(it)) } ?: emptyList()
 
     /** Solo canali TV: scarta il gruppo "Radio". */
-    private fun tvOnly(list: List<Channel>) = list.filterNot { it.group.equals("Radio", ignoreCase = true) }
+    private fun tvOnly(list: List<Channel>) = list
+        .filterNot { it.group.equals("Radio", ignoreCase = true) }
+        .sortedBy { it.number ?: Int.MAX_VALUE }
 
     /** Scarica e interpreta la playlist; salva in cache solo se contiene canali. */
     suspend fun refresh(): List<Channel> = withContext(Dispatchers.IO) {

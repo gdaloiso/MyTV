@@ -351,10 +351,10 @@ fun PlayerScreen(
             ) {
                 Column(Modifier.padding(start = 32.dp, end = 32.dp, top = 16.dp)) {
                     Text(
-                        if (browsing) "Stai guardando: ${index + 1}. ${channel.name}" else "In onda",
+                        if (browsing) "Stai guardando: ${channel.number?.let { "$it. " } ?: ""}${channel.name}" else "In onda",
                         color = Color.Gray, fontSize = 12.sp,
                     )
-                    Text("${shownIndex + 1}. ${shown.name}", color = Color.White, fontSize = 22.sp)
+                    Text("${shown.number?.let { "$it. " } ?: ""}${shown.name}", color = Color.White, fontSize = 22.sp)
                     if (current != null) {
                         Text(
                             "${formatTime(current.start)} – ${formatTime(current.stop)}  ${current.title}",
@@ -506,7 +506,7 @@ private fun ChannelPanel(
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("${i + 1}", color = Color.Gray, fontSize = 16.sp, modifier = Modifier.width(36.dp))
+                    Text(ch.number?.toString() ?: "–", color = Color.Gray, fontSize = 16.sp, modifier = Modifier.width(36.dp))
                     Box(Modifier.size(width = 56.dp, height = 36.dp), contentAlignment = Alignment.Center) {
                         if (ch.logo != null) {
                             AsyncImage(ch.logo, ch.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())

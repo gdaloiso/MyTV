@@ -7,6 +7,7 @@ data class Channel(
     val group: String,
     val userAgent: String? = null,
     val tvgId: String? = null,
+    val number: Int? = null,
 )
 
 object M3uParser {
@@ -31,6 +32,7 @@ object M3uParser {
                         group = attrs["group-title"]?.takeIf { it.isNotBlank() } ?: defaultGroup,
                         userAgent = attrs["http-user-agent"]?.takeIf { it.isNotBlank() },
                         tvgId = attrs["tvg-id"]?.takeIf { it.isNotBlank() },
+                        number = attrs["tvg-chno"]?.trim()?.toIntOrNull()?.takeIf { it > 0 },
                     )
                 }
                 line.startsWith("#EXTVLCOPT:http-user-agent=", ignoreCase = true) -> {
