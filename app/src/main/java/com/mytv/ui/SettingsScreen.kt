@@ -1,6 +1,9 @@
 package com.mytv.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,7 +34,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
 ) {
     var text by remember { mutableStateOf(url) }
-    Column(Modifier.fillMaxSize().background(Bg).padding(48.dp)) {
+    Column(Modifier.fillMaxSize().background(Bg).imePadding().verticalScroll(rememberScrollState()).padding(24.dp)) {
         Text("Impostazioni", color = Accent, fontSize = 32.sp)
         Text("URL playlist M3U", color = Color.White, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
         OutlinedTextField(
@@ -43,7 +46,7 @@ fun SettingsScreen(
             keyboardActions = KeyboardActions(onDone = { onSave(text) }),
         )
         Text(
-            "Esempio: https://raw.githubusercontent.com/maginetweb-arch/TVITALIA/refs/heads/main/iptvit.m3u",
+            "Esempio: https://raw.githubusercontent.com/hellomoto8999/TVITALIA/main/iptvit.m3u",
             color = Color.Gray, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp),
         )
         if (loading) Text("Caricamento...", color = Color.White, modifier = Modifier.padding(top = 12.dp))

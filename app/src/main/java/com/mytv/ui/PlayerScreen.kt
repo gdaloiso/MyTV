@@ -1,6 +1,7 @@
 package com.mytv.ui
 
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
@@ -11,6 +12,7 @@ import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +48,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.nativeKeyCode
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -86,6 +90,10 @@ fun PlayerScreen(
     onSettings: () -> Unit,
 ) {
     val context = LocalContext.current
+    // Su telefono (niente leanback) servono controlli touch; su TV restano i suggerimenti del telecomando.
+    val touchUi = remember {
+        !context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    }
     val channel = channels[index]
     // Orologio per la guida programmi: si aggiorna ogni 30 secondi.
     var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -253,6 +261,11 @@ fun PlayerScreen(
     LaunchedEffect(showList) { if (!showList) runCatching { focus.requestFocus() } }
 
     BackHandler(enabled = showList) { showList = false }
+    // Gesto/tasto Indietro del telefono con overlay visibile: nasconde l'overlay e annulla lo sfoglio.
+    BackHandler(enabled = !showList && (browseIndex != null || overlayVisible)) {
+        browseIndex = null
+        overlayVisible = false
+    }
 
     // Su/Giù: sposta solo l'anteprima nell'overlay, senza cambiare il canale in onda.
     fun browse(delta: Int) {
@@ -312,6 +325,28 @@ fun PlayerScreen(
         AndroidView(
             factory = { ctx -> PlayerView(ctx).apply { useController = false; this.player = player } },
             modifier = Modifier.fillMaxSize(),
+        )
+        // Su telefono: tocco sullo schermo per mostrare/nascondere l'overlay o chiudere la lista.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onTap = {
+                            when {
+                                showList -> showList = false
+                                overlayVisible -> {
+                                    browseIndex = null
+                                    overlayVisible = false
+                                }
+                                else -> {
+                                    overlayVisible = true
+                                    overlayTick++
+                                }
+                            }
+                        },
+                    )
+                },
         )
         if (buffering && error == null) {
             CircularProgressIndicator(Modifier.align(Alignment.Center), color = Accent)
@@ -389,14 +424,24 @@ fun PlayerScreen(
                     } else {
                         Text(shown.group, color = Color.LightGray, fontSize = 14.sp)
                     }
-                    // Cosa si può premere (cambia in base allo sfoglio).
-                    Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        KeyHint("▲ ▼", "Sfoglia")
-                        if (browsing) {
-                            KeyHint("OK", "Guarda questo canale", highlight = true)
-                            KeyHint("Indietro", "Annulla")
-                        } else {
-                            KeyHint("OK", "Lista canali")
+                    // Cosa si può premere: pulsanti touch su telefono, suggerimenti telecomando su TV.
+                    if (touchUi) {
+                        Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            TouchChip("Canali") {
+                                browseIndex = null
+                                showList = true
+                            }
+                            TouchChip("Impostazioni") { onSettings() }
+                        }
+                    } else {
+                        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            KeyHint("▲ ▼", "Sfoglia")
+                            if (browsing) {
+                                KeyHint("OK", "Guarda questo canale", highlight = true)
+                                KeyHint("Indietro", "Annulla")
+                            } else {
+                                KeyHint("OK", "Lista canali")
+                            }
                         }
                     }
                 }
@@ -426,6 +471,20 @@ fun PlayerScreen(
             )
         }
     }
+}
+
+/** Pulsante toccabile per telefono. */
+@Composable
+private fun TouchChip(label: String, onClick: () -> Unit) {
+    Text(
+        label, color = Color.White, fontSize = 15.sp,
+        modifier = Modifier
+            .padding(end = 12.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Surface1)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+    )
 }
 
 /** Suggerimento di un tasto del telecomando: [key] in un riquadro + [label]. */
@@ -463,6 +522,7 @@ private fun ChannelPanel(
 ) {
     val listState = rememberLazyListState()
     val currentFocus = remember { FocusRequester() }
+    val panelWidth = minOf(420.dp, (LocalConfiguration.current.screenWidthDp * 0.92f).dp)
 
     // Apre la lista già posizionata sul canale in onda, con il focus su di esso.
     LaunchedEffect(Unit) {
@@ -474,7 +534,7 @@ private fun ChannelPanel(
     Column(
         modifier
             .fillMaxHeight()
-            .width(420.dp)
+            .width(panelWidth)
             .background(Color(0xE60B0B0F))
             .padding(vertical = 16.dp, horizontal = 12.dp),
     ) {

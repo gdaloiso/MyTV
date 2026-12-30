@@ -30,6 +30,6 @@ class Prefs(context: Context) {
         set(v) = sp.edit().putString("cache", v).apply()
 
     companion object {
-        const val DEFAULT_URL = "https://raw.githubusercontent.com/maginetweb-arch/TVITALIA/refs/heads/main/iptvit.m3u"
+        const val DEFAULT_URL = "https://raw.githubusercontent.com/hellomoto8999/TVITALIA/main/iptvit.m3u"
     }
 }
